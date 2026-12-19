@@ -1,0 +1,16 @@
+paper_id,title,track_name,reviewer_id,score,recommendation,decision
+101,Transformer Pruning for Edge Vision,AI,rev-1,9,strong_accept,accepted
+101,Transformer Pruning for Edge Vision,AI,rev-2,8,accept,accepted
+101,Transformer Pruning for Edge Vision,AI,rev-3,9,strong_accept,accepted
+102,Zero-Trust Mesh Networking in IoT,Security,rev-1,7,weak_accept,revision_required
+102,Zero-Trust Mesh Networking in IoT,Security,rev-2,6,borderline,revision_required
+103,Adaptive Query Optimization for Hybrid Cloud DBs,Systems,rev-2,8,accept,accepted
+103,Adaptive Query Optimization for Hybrid Cloud DBs,Systems,rev-3,9,strong_accept,accepted
+104,Low-Latency Federated Learning on Mobile GPUs,AI,rev-1,8,accept,accepted
+104,Low-Latency Federated Learning on Mobile GPUs,AI,rev-3,7,weak_accept,accepted
+105,Post-Quantum Key Exchange Benchmarks,Security,rev-2,5,borderline,rejected
+105,Post-Quantum Key Exchange Benchmarks,Security,rev-3,4,reject,rejected
+106,Accessible Screen-Reader Workflows for STEM Diagrams,HCI,rev-1,9,strong_accept,accepted
+106,Accessible Screen-Reader Workflows for STEM Diagrams,HCI,rev-2,10,strong_accept,accepted
+107,Energy-Aware Container Scheduling,Systems,rev-1,6,borderline,revision_required
+107,Energy-Aware Container Scheduling,Systems,rev-3,7,weak_accept,revision_required
