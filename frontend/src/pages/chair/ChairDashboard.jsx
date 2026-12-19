@@ -89,7 +89,9 @@ export default function ChairDashboard() {
               <div key={t.id}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5, fontSize: '0.86rem' }}>
                   <span style={{ fontWeight: 600 }}>{t.track_name}</span>
-                  <span style={{ color: 'var(--text-muted)' }}>{t.paper_count} papers</span>
+                  <span style={{ color: 'var(--text-muted)' }}>
+                    {t.paper_count} {Number(t.paper_count) === 1 ? 'paper' : 'papers'}
+                  </span>
                 </div>
                 <div className="bar-track">
                   <div

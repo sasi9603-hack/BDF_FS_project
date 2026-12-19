@@ -56,17 +56,15 @@ export default function ChairPapers() {
   }, [loadPapers]);
 
   const updateFilter = (patch) => {
-    setQuery((prev) => {
-      const next = { ...prev, ...patch, page: patch.page ?? 1 };
-      const sp = {};
-      if (next.search) sp.search = next.search;
-      if (next.track) sp.track = next.track;
-      if (next.decision) sp.decision = next.decision;
-      if (next.sort !== 'submitted_at') sp.sort = next.sort;
-      if (next.order !== 'desc') sp.order = next.order;
-      setSearchParams(sp, { replace: true });
-      return next;
-    });
+    const next = { ...query, ...patch, page: patch.page ?? 1 };
+    setQuery(next);
+    const sp = {};
+    if (next.search) sp.search = next.search;
+    if (next.track) sp.track = next.track;
+    if (next.decision) sp.decision = next.decision;
+    if (next.sort !== 'submitted_at') sp.sort = next.sort;
+    if (next.order !== 'desc') sp.order = next.order;
+    setSearchParams(sp, { replace: true });
   };
 
   return (

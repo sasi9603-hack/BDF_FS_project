@@ -8,10 +8,12 @@ let server;
 
 const isMongoMode = () => config.dbMode === 'mongodb' || config.dbMode === 'mongo';
 
+const maskMongoUri = (uri) => String(uri || '').replace(/\/\/([^:@/]+):([^@/]+)@/, '//$1:****@');
+
 const connectDatabase = async () => {
   if (isMongoMode()) {
     await connectMongo();
-    console.log(`[Database] Connected to MongoDB (${config.mongodbUri})`);
+    console.log(`[Database] Connected to MongoDB (${maskMongoUri(config.mongodbUri)})`);
   } else {
     await connectSQLite();
     console.log(`[Database] Connected to SQLite (${config.sqliteDbPath})`);

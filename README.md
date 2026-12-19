@@ -64,7 +64,7 @@ Copy `backend/.env.example` to `backend/.env` (never commit `.env`):
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `PORT` | `5000` | Express server port |
+| `PORT` | `5100` | Express server port |
 | `NODE_ENV` | `development` | Environment (`development` / `production` / `test`) |
 | `CLIENT_URL` | `http://localhost:5173` | Frontend origin for CORS |
 | `DB_MODE` | `sqlite` | Active database engine: `sqlite` or `mongodb` |
@@ -79,7 +79,7 @@ Frontend (`frontend/.env.example`):
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `VITE_API_URL` | `http://localhost:5000/api` | Backend API base URL |
+| `VITE_API_URL` | `http://localhost:5100/api` | Backend API base URL |
 
 ---
 
@@ -99,7 +99,7 @@ Set `DB_MODE=sqlite` in `backend/.env`, then:
 
 ```bash
 npm run seed          # Populates demo users, tracks, papers (+ sample PDFs), reviews & decisions
-npm run start:sqlite  # Starts API on http://localhost:5000 with SQLite
+npm run start:sqlite  # Starts API on http://localhost:5100 with SQLite
 # or for hot reload: npm run dev
 ```
 
@@ -109,7 +109,7 @@ Ensure MongoDB is running (or set a MongoDB Atlas `MONGODB_URI` in `backend/.env
 
 ```bash
 npm run seed:mongo    # Populates MongoDB collections with matching sample data
-npm run start:mongo   # Starts API on http://localhost:5000 with MongoDB + Mongoose
+npm run start:mongo   # Starts API on http://localhost:5100 with MongoDB + Mongoose
 ```
 
 ### 2. Frontend Setup
@@ -144,7 +144,7 @@ npm run build
 
 ## REST API Endpoints & Planned Ownership
 
-> Base URL: `http://localhost:5000`. All responses use `{ success, message, data?, meta?, errors? }`.  
+> Base URL: `http://localhost:5100`. All responses use `{ success, message, data?, meta?, errors? }`.  
 > Convenience alias: `/papers` mirrors `/api/papers` to match the assignment specification directly.
 
 | Method | Endpoint | Access | Description | Planned Owner* |

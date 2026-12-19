@@ -86,6 +86,9 @@ const runSuite = async () => {
   let assignmentId;
   let reviewId;
   let decisionId;
+  const runId = Date.now();
+  const testEmail = `mauthor_${runId}@mongo.edu`;
+  const testTrackName = `Cloud Native ${runId}`;
 
   await test('GET /api/health reports mongodb mode', async () => {
     const res = await api('GET', '/api/health');
@@ -100,13 +103,13 @@ const runSuite = async () => {
     assert.strictEqual(blocked.status, 403);
 
     const reg = await api('POST', '/api/auth/register', {
-      body: { name: 'Mongo Author', email: 'mauthor@mongo.edu', password: 'Password@1', role: 'author' },
+      body: { name: 'Mongo Author', email: testEmail, password: 'Password@1', role: 'author' },
     });
     assert.strictEqual(reg.status, 201);
     assert.strictEqual(reg.data.data.user.password_hash, undefined);
 
     const dup = await api('POST', '/api/auth/register', {
-      body: { name: 'Mongo Author', email: 'mauthor@mongo.edu', password: 'Password@1', role: 'author' },
+      body: { name: 'Mongo Author', email: testEmail, password: 'Password@1', role: 'author' },
     });
     assert.strictEqual(dup.status, 409);
 
@@ -119,14 +122,14 @@ const runSuite = async () => {
   await test('Track CRUD with Mongoose validation & duplicate prevention', async () => {
     const c = await api('POST', '/api/tracks', {
       token: chairToken,
-      body: { track_name: 'Cloud Native', description: 'Kubernetes and serverless architectures' },
+      body: { track_name: testTrackName, description: 'Kubernetes and serverless architectures' },
     });
     assert.strictEqual(c.status, 201);
     createdTrackId = c.data.data.id;
 
     const dup = await api('POST', '/api/tracks', {
       token: chairToken,
-      body: { track_name: 'cloud native', description: 'Duplicate' },
+      body: { track_name: testTrackName.toLowerCase(), description: 'Duplicate' },
     });
     assert.strictEqual(dup.status, 409);
 
@@ -145,7 +148,7 @@ const runSuite = async () => {
 
     const res = await api('POST', '/api/papers', { token: author1Token, formData: fd });
     assert.strictEqual(res.status, 201);
-    assert.strictEqual(res.data.data.track_name, 'Cloud Native');
+    assert.strictEqual(res.data.data.track_name, testTrackName);
     assert.strictEqual(res.data.data.author_name, 'Sasidhar Reddy');
     submittedPaperId = res.data.data.id;
 
@@ -245,6 +248,10 @@ const runSuite = async () => {
     assert.strictEqual((await api('DELETE', `/api/papers/${submittedPaperId}`, { token: author1Token })).status, 204);
     assert.strictEqual((await api('DELETE', `/api/tracks/${createdTrackId}`, { token: chairToken })).status, 204);
   });
+
+  // Remove the temporary test user created during this run
+  const User = require('../models/User');
+  await User.deleteOne({ email: testEmail });
 
   await new Promise((resolve) => server.close(resolve));
   await closeMongo();

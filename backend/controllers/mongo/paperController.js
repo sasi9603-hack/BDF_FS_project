@@ -17,8 +17,8 @@ const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const formatPaperForRole = (paperDoc, role, extras = {}) => {
-  const trackObj = paperDoc.track_id && typeof paperDoc.track_id === 'object' ? paperDoc.track_id : null;
-  const authorObj = paperDoc.author_id && typeof paperDoc.author_id === 'object' ? paperDoc.author_id : null;
+  const trackObj = paperDoc.track_id && paperDoc.track_id.track_name ? paperDoc.track_id : null;
+  const authorObj = paperDoc.author_id && paperDoc.author_id.email ? paperDoc.author_id : null;
 
   const base = {
     id: String(paperDoc._id),

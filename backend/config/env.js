@@ -20,7 +20,7 @@ if (!jwtSecret) {
 }
 
 const config = {
-  port: Number(process.env.PORT) || 5000,
+  port: Number(process.env.PORT) || 5100,
   nodeEnv: process.env.NODE_ENV || 'development',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   dbMode: (process.env.DB_MODE || 'sqlite').toLowerCase(),
