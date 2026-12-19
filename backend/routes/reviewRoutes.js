@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const reviewController = require('../controllers/reviewController');
+const { review: reviewController } = require('../controllers');
 const { authenticate, authorize } = require('../middleware/auth');
 const { validateReview } = require('../middleware/validate');
 

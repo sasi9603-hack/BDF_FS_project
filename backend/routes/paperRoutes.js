@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const paperController = require('../controllers/paperController');
+const { paper: paperController } = require('../controllers');
 const { authenticate, authorize } = require('../middleware/auth');
 const { uploadPdf } = require('../middleware/upload');
 

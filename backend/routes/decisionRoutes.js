@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const decisionController = require('../controllers/decisionController');
+const { decision: decisionController } = require('../controllers');
 const { authenticate, authorize } = require('../middleware/auth');
 const { validateDecision } = require('../middleware/validate');
 

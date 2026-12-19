@@ -1,13 +1,34 @@
 const config = require('./config/env');
 const { ensureDirectories } = require('./services/fileService');
 const { connectSQLite, closeSQLite } = require('./database/sqlite');
+const { connectMongo, closeMongo } = require('./database/mongo');
 const app = require('./app');
 
 let server;
 
+const isMongoMode = () => config.dbMode === 'mongodb' || config.dbMode === 'mongo';
+
+const connectDatabase = async () => {
+  if (isMongoMode()) {
+    await connectMongo();
+    console.log(`[Database] Connected to MongoDB (${config.mongodbUri})`);
+  } else {
+    await connectSQLite();
+    console.log(`[Database] Connected to SQLite (${config.sqliteDbPath})`);
+  }
+};
+
+const closeDatabase = async () => {
+  if (isMongoMode()) {
+    await closeMongo();
+  } else {
+    await closeSQLite();
+  }
+};
+
 const startServer = async () => {
   await ensureDirectories();
-  await connectSQLite();
+  await connectDatabase();
 
   server = app.listen(config.port, () => {
     console.log(
@@ -20,11 +41,11 @@ const shutdown = async (signal) => {
   console.log(`\n[Server] Received ${signal}. Closing server gracefully...`);
   if (server) {
     server.close(async () => {
-      await closeSQLite();
+      await closeDatabase();
       process.exit(0);
     });
   } else {
-    await closeSQLite();
+    await closeDatabase();
     process.exit(0);
   }
 };

@@ -1,0 +1,743 @@
+{
+  "info": {
+    "name": "LG-7 Conference Paper Submission and Review System",
+    "description": "Complete API collection covering Auth, Tracks, Papers, Assignments, Reviews, Decisions, Reports, and negative/security cases for both SQLite (v1-sqlite) and MongoDB (v2-mongodb).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "chairToken", "value": "" },
+    { "key": "authorToken", "value": "" },
+    { "key": "reviewerToken", "value": "" },
+    { "key": "trackId", "value": "" },
+    { "key": "paperId", "value": "" },
+    { "key": "reviewerId", "value": "" },
+    { "key": "assignmentId", "value": "" },
+    { "key": "reviewId", "value": "" },
+    { "key": "decisionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Health",
+      "item": [
+        {
+          "name": "Health Check (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success flag true', () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Authentication & Users",
+      "item": [
+        {
+          "name": "Register Author (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Author\",\n  \"email\": \"pm.author@conference.edu\",\n  \"password\": \"Password@123\",\n  \"role\": \"author\",\n  \"affiliation\": \"State University\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 201 or 409', () => pm.expect([201, 409]).to.include(pm.response.code));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Duplicate Email (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Author\",\n  \"email\": \"pm.author@conference.edu\",\n  \"password\": \"Password@123\",\n  \"role\": \"author\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 409', () => pm.response.to.have.status(409));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Chair Blocked (403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rogue Chair\",\n  \"email\": \"rogue@conference.edu\",\n  \"password\": \"Password@123\",\n  \"role\": \"chair\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Chair (saves chairToken)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"chair@conference.edu\",\n  \"password\": \"Chair@123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('chairToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Author (saves authorToken)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"author1@conference.edu\",\n  \"password\": \"Author@123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('authorToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Reviewer (saves reviewerToken)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"reviewer1@conference.edu\",\n  \"password\": \"Reviewer@123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('reviewerToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Wrong Password (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"chair@conference.edu\",\n  \"password\": \"WrongPassword\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 401', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current Profile (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authorToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          }
+        },
+        {
+          "name": "List Reviewers (Chair Only)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/reviewers", "host": ["{{baseUrl}}"], "path": ["api", "auth", "reviewers"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const list = pm.response.json().data || [];",
+                  "if (list.length) pm.collectionVariables.set('reviewerId', list[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authorToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Tracks",
+      "item": [
+        {
+          "name": "List Tracks (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/tracks", "host": ["{{baseUrl}}"], "path": ["api", "tracks"] }
+          }
+        },
+        {
+          "name": "Create Track (Chair - 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{chairToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"track_name\": \"Data Engineering\",\n  \"description\": \"Streaming pipelines, lakehouses, and analytics\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/tracks", "host": ["{{baseUrl}}"], "path": ["api", "tracks"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('trackId', pm.response.json().data.id);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Track Forbidden for Author (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authorToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"track_name\": \"Unauthorized Track\",\n  \"description\": \"Should be rejected\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/tracks", "host": ["{{baseUrl}}"], "path": ["api", "tracks"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Track (Chair - 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{chairToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"track_name\": \"Data Engineering & Analytics\",\n  \"description\": \"Updated description\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/tracks/{{trackId}}", "host": ["{{baseUrl}}"], "path": ["api", "tracks", "{{trackId}}"] }
+          }
+        },
+        {
+          "name": "Delete Track (Chair - 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/tracks/{{trackId}}", "host": ["{{baseUrl}}"], "path": ["api", "tracks", "{{trackId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Papers & Query API",
+      "item": [
+        {
+          "name": "Submit Paper with PDF (Author - 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authorToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Streaming Review Aggregation at Scale", "type": "text" },
+                { "key": "abstract", "value": "We evaluate memory-bounded Transform stream pipelines for aggregating academic peer review scores.", "type": "text" },
+                { "key": "keywords", "value": "streams, csv, analytics", "type": "text" },
+                { "key": "track_id", "value": "1", "type": "text" },
+                { "key": "pdf", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/api/papers", "host": ["{{baseUrl}}"], "path": ["api", "papers"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('paperId', pm.response.json().data.id);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Combined Query GET /papers (search+track+decision+sort+page)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/papers?search=machine&track=AI&decision=accepted&sort=averageScore&order=desc&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["papers"],
+              "query": [
+                { "key": "search", "value": "machine" },
+                { "key": "track", "value": "AI" },
+                { "key": "decision", "value": "accepted" },
+                { "key": "sort", "value": "averageScore" },
+                { "key": "order", "value": "desc" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has pagination meta', () => pm.expect(pm.response.json().meta).to.have.property('totalPages'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Papers Missing Token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/papers", "host": ["{{baseUrl}}"], "path": ["api", "papers"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 401', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Paper Unknown ID (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/papers/999999", "host": ["{{baseUrl}}"], "path": ["api", "papers", "999999"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download Paper PDF (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/papers/{{paperId}}/pdf", "host": ["{{baseUrl}}"], "path": ["api", "papers", "{{paperId}}", "pdf"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Reviewer Assignments",
+      "item": [
+        {
+          "name": "List All Assignments (Chair)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/assignments", "host": ["{{baseUrl}}"], "path": ["api", "assignments"] }
+          }
+        },
+        {
+          "name": "Get My Blind Assignments (Reviewer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{reviewerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/assignments/my", "host": ["{{baseUrl}}"], "path": ["api", "assignments", "my"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Blind review hides author_name', () => (pm.response.json().data || []).forEach(x => pm.expect(x.author_name).to.be.undefined));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assign Reviewer (Chair - 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{chairToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paper_id\": \"{{paperId}}\",\n  \"reviewer_id\": \"{{reviewerId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/assignments", "host": ["{{baseUrl}}"], "path": ["api", "assignments"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('assignmentId', pm.response.json().data.id);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Assignment (Chair - 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/assignments/{{assignmentId}}", "host": ["{{baseUrl}}"], "path": ["api", "assignments", "{{assignmentId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Reviews",
+      "item": [
+        {
+          "name": "List Reviews (Chair - 200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reviews", "host": ["{{baseUrl}}"], "path": ["api", "reviews"] }
+          }
+        },
+        {
+          "name": "List Reviews Forbidden for Author (403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authorToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reviews", "host": ["{{baseUrl}}"], "path": ["api", "reviews"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Reviews by Paper (Chair - 200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reviews/paper/{{paperId}}", "host": ["{{baseUrl}}"], "path": ["api", "reviews", "paper", "{{paperId}}"] }
+          }
+        },
+        {
+          "name": "Submit Review (Reviewer - 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{reviewerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignment_id\": \"{{assignmentId}}\",\n  \"score\": 8,\n  \"comments\": \"Solid methodology and thorough experimental analysis.\",\n  \"recommendation\": \"accept\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/reviews", "host": ["{{baseUrl}}"], "path": ["api", "reviews"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('reviewId', pm.response.json().data.id);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit Review Invalid Score (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{reviewerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignment_id\": \"{{assignmentId}}\",\n  \"score\": 15,\n  \"comments\": \"Score exceeds maximum valid limit.\",\n  \"recommendation\": \"accept\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/reviews", "host": ["{{baseUrl}}"], "path": ["api", "reviews"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Review (Reviewer - 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{reviewerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"score\": 9,\n  \"comments\": \"Updated review after verifying appendix proofs.\",\n  \"recommendation\": \"strong_accept\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/reviews/{{reviewId}}", "host": ["{{baseUrl}}"], "path": ["api", "reviews", "{{reviewId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Decisions",
+      "item": [
+        {
+          "name": "List Decisions (Chair - 200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/decisions", "host": ["{{baseUrl}}"], "path": ["api", "decisions"] }
+          }
+        },
+        {
+          "name": "Get Decision by Paper (Author - 200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authorToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/decisions/paper/{{paperId}}", "host": ["{{baseUrl}}"], "path": ["api", "decisions", "paper", "{{paperId}}"] }
+          }
+        },
+        {
+          "name": "Record Decision Forbidden for Author (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authorToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paper_id\": \"{{paperId}}\",\n  \"decision\": \"accepted\",\n  \"remarks\": \"Unauthorized self-decision attempt\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/decisions", "host": ["{{baseUrl}}"], "path": ["api", "decisions"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Record Decision (Chair - 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{chairToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paper_id\": \"{{paperId}}\",\n  \"decision\": \"accepted\",\n  \"remarks\": \"Accepted for oral presentation.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/decisions", "host": ["{{baseUrl}}"], "path": ["api", "decisions"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('decisionId', pm.response.json().data.id);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Decision (Chair - 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{chairToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"revision_required\",\n  \"remarks\": \"Please incorporate camera-ready edits.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/decisions/{{decisionId}}", "host": ["{{baseUrl}}"], "path": ["api", "decisions", "{{decisionId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Reports & Stream Pipeline",
+      "item": [
+        {
+          "name": "Conference Overview (Chair - 200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reports/overview", "host": ["{{baseUrl}}"], "path": ["api", "reports", "overview"] }
+          }
+        },
+        {
+          "name": "Download Ranked CSV Stream (Chair - 200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reports/ranked-csv", "host": ["{{baseUrl}}"], "path": ["api", "reports", "ranked-csv"] }
+          }
+        },
+        {
+          "name": "Ranked CSV JSON Preview (Chair - 200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/ranked-csv?format=json",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "ranked-csv"],
+              "query": [{ "key": "format", "value": "json" }]
+            }
+          }
+        },
+        {
+          "name": "Run Sample CSV Stream Pipeline (Chair - 200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{chairToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reports/ranked-csv/from-sample", "host": ["{{baseUrl}}"], "path": ["api", "reports", "ranked-csv", "from-sample"] }
+          }
+        },
+        {
+          "name": "CSV Report Forbidden for Author (403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authorToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reports/ranked-csv", "host": ["{{baseUrl}}"], "path": ["api", "reports", "ranked-csv"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

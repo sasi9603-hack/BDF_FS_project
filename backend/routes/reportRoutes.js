@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const reportController = require('../controllers/reportController');
+const { report: reportController } = require('../controllers');
 const { authenticate, authorize } = require('../middleware/auth');
 
 router.use(authenticate, authorize('chair'));

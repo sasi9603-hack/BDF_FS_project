@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const assignmentController = require('../controllers/assignmentController');
+const { assignment: assignmentController } = require('../controllers');
 const { authenticate, authorize } = require('../middleware/auth');
 
 router.use(authenticate);

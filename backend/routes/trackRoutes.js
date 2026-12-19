@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const trackController = require('../controllers/trackController');
+const { track: trackController } = require('../controllers');
 const { authenticate, authorize } = require('../middleware/auth');
 const { validateTrack } = require('../middleware/validate');
 
